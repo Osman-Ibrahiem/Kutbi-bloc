@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/generated/l10n.dart';
 import '../../domain/models/app_locale.dart';
@@ -9,73 +9,78 @@ import '../controller/theme_controller.dart';
 
 typedef OptionItem<T> = ({T value, String label, IconData icon});
 
-class SettingsScreenBody extends ConsumerWidget {
+class SettingsScreenBody extends StatelessWidget {
   const SettingsScreenBody({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentThemeMode = ref.watch(themeControllerProvider);
-    final currentLocale = ref.watch(localeControllerProvider);
-
+  Widget build(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // --- Theme Section ---
-          _buildSection<AppThemeMode>(
-            context: context,
-            title: S.of(context).appearance,
-            selectedValue: currentThemeMode,
-            onChanged: (theme) {
-              ref.read(themeControllerProvider.notifier).changeTheme(theme);
+          BlocBuilder<ThemeController, AppThemeMode>(
+            builder: (context, currentThemeMode) {
+              return _buildSection<AppThemeMode>(
+                context: context,
+                title: S.of(context).appearance,
+                selectedValue: currentThemeMode,
+                onChanged: (theme) {
+                  context.read<ThemeController>().changeTheme(theme);
+                },
+                options: [
+                  (
+                    value: AppThemeMode.system,
+                    label: S.of(context).systemDefault,
+                    icon: Icons.brightness_auto,
+                  ),
+                  (
+                    value: AppThemeMode.light,
+                    label: S.of(context).light,
+                    icon: Icons.wb_sunny,
+                  ),
+                  (
+                    value: AppThemeMode.dark,
+                    label: S.of(context).dark,
+                    icon: Icons.dark_mode,
+                  ),
+                ],
+              );
             },
-            options: [
-              (
-                value: AppThemeMode.system,
-                label: S.of(context).systemDefault,
-                icon: Icons.brightness_auto,
-              ),
-              (
-                value: AppThemeMode.light,
-                label: S.of(context).light,
-                icon: Icons.wb_sunny,
-              ),
-              (
-                value: AppThemeMode.dark,
-                label: S.of(context).dark,
-                icon: Icons.dark_mode,
-              ),
-            ],
           ),
 
           const SizedBox(height: 30),
 
           // --- Language Section ---
-          _buildSection<AppLocale>(
-            context: context,
-            title: S.of(context).language,
-            selectedValue: currentLocale,
-            onChanged: (locale) {
-              ref.read(localeControllerProvider.notifier).changeLocale(locale);
+          BlocBuilder<LocaleController, AppLocale>(
+            builder: (context, currentLocale) {
+              return _buildSection<AppLocale>(
+                context: context,
+                title: S.of(context).language,
+                selectedValue: currentLocale,
+                onChanged: (locale) {
+                  context.read<LocaleController>().changeLocale(locale);
+                },
+                options: [
+                  (
+                    value: AppLocale.system,
+                    label: S.of(context).systemDefault,
+                    icon: Icons.public,
+                  ),
+                  (
+                    value: AppLocale.english,
+                    label: S.of(context).english,
+                    icon: Icons.language,
+                  ),
+                  (
+                    value: AppLocale.arabic,
+                    label: S.of(context).arabic,
+                    icon: Icons.g_translate,
+                  ),
+                ],
+              );
             },
-            options: [
-              (
-                value: AppLocale.system,
-                label: S.of(context).systemDefault,
-                icon: Icons.public,
-              ),
-              (
-                value: AppLocale.english,
-                label: S.of(context).english,
-                icon: Icons.language,
-              ),
-              (
-                value: AppLocale.arabic,
-                label: S.of(context).arabic,
-                icon: Icons.g_translate,
-              ),
-            ],
           ),
         ],
       ),

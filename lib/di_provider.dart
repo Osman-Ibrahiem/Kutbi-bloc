@@ -39,6 +39,13 @@ import 'features/books/domain/usecases/books_list/get_new_books_usecase.dart';
 import 'features/profile/domain/usecases/profile/delete_account_use_case.dart';
 import 'features/profile/domain/usecases/profile/get_current_user_use_case.dart';
 import 'features/profile/domain/usecases/profile/update_profile_use_case.dart';
+import 'features/settings/data/datasource/settings_local_data_source.dart';
+import 'features/settings/data/repositories/settings_repository_impl.dart';
+import 'features/settings/domain/repositories/settings_repository.dart';
+import 'features/settings/domain/usecases/settings/get_current_locale_use_case.dart';
+import 'features/settings/domain/usecases/settings/get_current_theme_mode_use_case.dart';
+import 'features/settings/domain/usecases/settings/set_current_locale_use_case.dart';
+import 'features/settings/domain/usecases/settings/set_current_theme_mode_use_case.dart';
 
 class DiProvider extends StatelessWidget {
   const DiProvider({
@@ -154,6 +161,30 @@ class DiProvider extends StatelessWidget {
         RepositoryProvider<IsBookmarkedUseCase>(
           create: (context) =>
               IsBookmarkedUseCase(context.read<BookmarksRepository>()),
+        ),
+        RepositoryProvider<SettingsLocalDataSource>(
+          create: (context) =>
+              SettingsLocalDataSource(context.read<LocalConfiguration>()),
+        ),
+        RepositoryProvider<SettingsRepository>(
+          create: (context) =>
+              SettingsRepositoryImpl(context.read<SettingsLocalDataSource>()),
+        ),
+        RepositoryProvider<GetCurrentLocaleUseCase>(
+          create: (context) =>
+              GetCurrentLocaleUseCase(context.read<SettingsRepository>()),
+        ),
+        RepositoryProvider<SetCurrentLocaleUseCase>(
+          create: (context) =>
+              SetCurrentLocaleUseCase(context.read<SettingsRepository>()),
+        ),
+        RepositoryProvider<GetCurrentThemeModeUseCase>(
+          create: (context) =>
+              GetCurrentThemeModeUseCase(context.read<SettingsRepository>()),
+        ),
+        RepositoryProvider<SetCurrentThemeModeUseCase>(
+          create: (context) =>
+              SetCurrentThemeModeUseCase(context.read<SettingsRepository>()),
         ),
       ],
       child: child,
