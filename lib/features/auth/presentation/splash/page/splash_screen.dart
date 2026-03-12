@@ -12,13 +12,13 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    return BlocProvider<SplashController>(
       create: (context) => SplashController(
         isLoggedInUseCase: context.read<IsLoggedInUseCase>(),
       ),
       child: BlocListener<SplashController, SplashState>(
         listener: _handleStateChange,
-        child: Scaffold(body: const SplashScreenBody()),
+        child: const Scaffold(body: SplashScreenBody()),
       ),
     );
   }

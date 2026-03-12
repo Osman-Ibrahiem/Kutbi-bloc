@@ -15,14 +15,14 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    return BlocProvider<LoginController>(
       create: (context) => LoginController(
         loginUseCase: context.read<LoginUseCase>(),
         analytics: context.read<AnalyticsService>(),
       ),
       child: BlocListener<LoginController, LoginState>(
         listener: _handleStateChange,
-        child: Scaffold(body: const LoginScreenBody()),
+        child: const Scaffold(body: LoginScreenBody()),
       ),
     );
   }

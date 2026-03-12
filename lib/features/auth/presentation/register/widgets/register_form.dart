@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/generated/assets.gen.dart';
 import '../../../../../core/generated/l10n.dart';
@@ -8,14 +8,14 @@ import '../../../../../core/widgets/primary_button.dart';
 import '../controller/register_controller.dart';
 import '../state/register_state.dart';
 
-class RegisterForm extends ConsumerStatefulWidget {
+class RegisterForm extends StatefulWidget {
   const RegisterForm({super.key});
 
   @override
-  ConsumerState<RegisterForm> createState() => _RegisterFormState();
+  State<RegisterForm> createState() => _RegisterFormState();
 }
 
-class _RegisterFormState extends ConsumerState<RegisterForm> {
+class _RegisterFormState extends State<RegisterForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -31,7 +31,11 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = ref.watch(registerControllerProvider) is Loading;
+    return BlocBuilder<RegisterController, RegisterState>(builder: _build);
+  }
+
+  Widget _build(BuildContext context, RegisterState state) {
+    final isLoading = state is Loading;
     final theme = Theme.of(context);
     return Form(
       key: _formKey,
@@ -90,14 +94,16 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    ref.read(registerControllerProvider.notifier).reset();
+    context.read<RegisterController>().reset();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    await ref
-        .read(registerControllerProvider.notifier)
-        .register(name: name, email: email, password: password);
+    await context.read<RegisterController>().register(
+      name: name,
+      email: email,
+      password: password,
+    );
   }
 }
