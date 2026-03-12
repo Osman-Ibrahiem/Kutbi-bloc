@@ -1,35 +1,29 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/usecases/books_list/get_new_books_usecase.dart';
 import '../state/books_list_state.dart';
 
-class BooksListController extends Notifier<BooksListState> {
+class BooksListController extends Cubit<BooksListState> {
   late final GetNewBooksUseCase _getNewBooksUseCase;
 
-  @override
-  BooksListState build() {
-    _getNewBooksUseCase = ref.read(getNewBooksUseCaseProvider);
+  BooksListController({required GetNewBooksUseCase getNewBooksUseCase})
+    : super(Initial()) {
+    _getNewBooksUseCase = getNewBooksUseCase;
     Future.microtask(() => getNewBooks());
-    return Initial();
   }
 
   Future<void> getNewBooks({bool isRefreshing = false}) async {
     if (state is Loading) return;
 
     if (!isRefreshing) {
-      state = Loading();
+      emit(Loading());
     }
 
     try {
       final books = await _getNewBooksUseCase();
-      state = Loaded(books);
+      emit(Loaded(books));
     } catch (e) {
-      state = Failure("Failed to fetch books");
+      emit(Failure("Failed to fetch books"));
     }
   }
 }
-
-final booksListControllerProvider =
-    NotifierProvider<BooksListController, BooksListState>(
-      BooksListController.new,
-    );

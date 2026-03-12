@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../../core/generated/l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
-
+import '../../../domain/usecases/books_list/get_new_books_usecase.dart';
+import '../controller/books_list_controller.dart';
 import '../widgets/books_list_screen_body.dart';
 import '../widgets/main_drawer.dart';
 
@@ -10,6 +13,15 @@ class BooksListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider<BooksListController>(
+      create: (BuildContext context) => BooksListController(
+        getNewBooksUseCase: context.read<GetNewBooksUseCase>(),
+      ),
+      child: _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Column(
