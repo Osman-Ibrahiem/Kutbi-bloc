@@ -1,9 +1,7 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../datasource/settings_local_data_source.dart';
 import '../../domain/models/app_locale.dart';
 import '../../domain/models/app_theme_mode.dart';
 import '../../domain/repositories/settings_repository.dart';
+import '../datasource/settings_local_data_source.dart';
 
 class SettingsRepositoryImpl implements SettingsRepository {
   final SettingsLocalDataSource localDataSource;
@@ -32,7 +30,3 @@ class SettingsRepositoryImpl implements SettingsRepository {
     await localDataSource.setLocale(locale.toValue());
   }
 }
-
-final settingsRepositoryProvider = Provider<SettingsRepository>(
-  (ref) => SettingsRepositoryImpl(ref.read(settingsLocalDataSourceProvider)),
-);

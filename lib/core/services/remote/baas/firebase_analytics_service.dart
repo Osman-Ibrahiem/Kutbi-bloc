@@ -1,5 +1,4 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'analytics_service.dart';
 
@@ -32,11 +31,3 @@ class FirebaseAnalyticsService implements AnalyticsService {
   FirebaseAnalyticsObserver get observer =>
       FirebaseAnalyticsObserver(analytics: _analytics);
 }
-
-final firebaseAnalyticsProvider = Provider<FirebaseAnalytics>(
-  (ref) => FirebaseAnalytics.instance,
-);
-
-final analyticsServiceProvider = Provider<AnalyticsService>(
-  (ref) => FirebaseAnalyticsService(ref.read(firebaseAnalyticsProvider)),
-);

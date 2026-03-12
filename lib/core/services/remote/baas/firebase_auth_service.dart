@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../features/auth/domain/models/user_model.dart';
 import '../../../generated/l10n.dart';
@@ -131,11 +130,3 @@ class FirebaseAuthService implements AuthService {
     }
   }
 }
-
-final firebaseAuthProvider = Provider<FirebaseAuth>(
-  (ref) => FirebaseAuth.instance,
-);
-
-final authServiceProvider = Provider<AuthService>(
-  (ref) => FirebaseAuthService(ref.read(firebaseAuthProvider)),
-);

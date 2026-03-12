@@ -1,6 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../auth/data/repositories/auth_repository_impl.dart';
 import '../../../../auth/domain/models/user_model.dart';
 import '../../../../auth/domain/repositories/auth_repository.dart';
 
@@ -13,7 +10,3 @@ class UpdateProfileUseCase {
     return repository.updateProfile(name: name, photoUrl: photoUrl);
   }
 }
-
-final updateProfileUseCaseProvider = Provider((ref) {
-  return UpdateProfileUseCase(ref.read(authRepositoryProvider));
-});

@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'local_configuration.dart';
@@ -38,11 +37,3 @@ class SharedPrefsService implements LocalConfiguration {
     await _prefs.clear();
   }
 }
-
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError();
-});
-
-final localConfigurationProvider = Provider<LocalConfiguration>((ref) {
-  return SharedPrefsService(ref.read(sharedPreferencesProvider));
-});

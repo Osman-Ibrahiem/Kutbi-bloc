@@ -1,5 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../domain/models/user_model.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_data_source.dart';
@@ -84,10 +82,3 @@ class AuthRepositoryImpl implements AuthRepository {
     await localDataSource.removeUser();
   }
 }
-
-final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return AuthRepositoryImpl(
-    authDataSource: ref.read(authDataSourceProvider),
-    localDataSource: ref.read(authLocalDataSourceProvider),
-  );
-});

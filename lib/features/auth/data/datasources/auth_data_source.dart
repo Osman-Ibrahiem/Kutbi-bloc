@@ -1,7 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/services/remote/baas/auth_service.dart';
-import '../../../../core/services/remote/baas/firebase_auth_service.dart';
 import '../../domain/models/user_model.dart';
 
 class AuthDataSource {
@@ -44,7 +41,3 @@ class AuthDataSource {
     await _service.deleteAccount();
   }
 }
-
-final authDataSourceProvider = Provider<AuthDataSource>(
-  (ref) => AuthDataSource(ref.read(authServiceProvider)),
-);

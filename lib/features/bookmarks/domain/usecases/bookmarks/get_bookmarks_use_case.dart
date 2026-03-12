@@ -1,7 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../books/domain/models/book.dart';
-import '../../../data/repositories/bookmarks_repository_impl.dart';
 import '../../repositories/bookmarks_repository.dart';
 
 class GetBookmarksUseCase {
@@ -13,7 +10,3 @@ class GetBookmarksUseCase {
     return repository.getBookmarks();
   }
 }
-
-final getBookmarksUseCaseProvider = Provider<GetBookmarksUseCase>((ref) {
-  return GetBookmarksUseCase(ref.read(bookmarksRepositoryProvider));
-});

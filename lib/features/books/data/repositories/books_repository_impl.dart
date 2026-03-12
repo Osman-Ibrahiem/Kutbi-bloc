@@ -1,5 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/utils/api_exception.dart';
 import '../../domain/models/book.dart';
 import '../../domain/repositories/books_repository.dart';
@@ -39,7 +37,3 @@ class BooksRepositoryImpl implements BooksRepository {
     }
   }
 }
-
-final booksRepositoryProvider = Provider<BooksRepository>((ref) {
-  return BooksRepositoryImpl(dataSource: ref.read(booksDataSourceProvider));
-});

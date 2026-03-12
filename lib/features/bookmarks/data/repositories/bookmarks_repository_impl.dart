@@ -1,6 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/services/local/database/hive_service.dart';
 import '../../../../core/services/local/database/local_database.dart';
 import '../../../books/data/models/book_model.dart';
 import '../../../books/domain/models/book.dart';
@@ -30,7 +27,3 @@ class BookmarksRepositoryImpl implements BookmarksRepository {
     }
   }
 }
-
-final bookmarksRepositoryProvider = Provider<BookmarksRepository>((ref) {
-  return BookmarksRepositoryImpl(ref.read(localDatabaseProvider));
-});
