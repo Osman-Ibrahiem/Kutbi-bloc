@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/routing/app_routes.dart';
+import '../../../domain/usecases/splash/is_logged_in_use_case.dart';
 import '../controllers/splash_controller.dart';
 import '../state/splash_state.dart';
 import '../widgets/splash_screen_body.dart';
 
-class SplashScreen extends ConsumerWidget {
+class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen<SplashState>(
-      splashControllerProvider,
-      (previous, next) => _handleStateChange(next, context),
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => SplashController(
+        isLoggedInUseCase: context.read<IsLoggedInUseCase>(),
+      ),
+      child: BlocListener<SplashController, SplashState>(
+        listener: _handleStateChange,
+        child: Scaffold(body: const SplashScreenBody()),
+      ),
     );
-    return Scaffold(body: const SplashScreenBody());
   }
 
-  void _handleStateChange(SplashState state, BuildContext context) {
+  void _handleStateChange(BuildContext context, SplashState state) {
     if (!context.mounted) return;
     if (state is Authenticated) {
       Navigator.of(context).pushReplacementNamed(AppRoutes.booksList);
