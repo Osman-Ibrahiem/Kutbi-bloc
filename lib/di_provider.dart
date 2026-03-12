@@ -14,7 +14,13 @@ import 'features/auth/data/datasources/auth_data_source.dart';
 import 'features/auth/data/datasources/auth_local_data_source.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
+import 'features/auth/domain/usecases/login/login_use_case.dart';
+import 'features/auth/domain/usecases/login/logout_use_case.dart';
+import 'features/auth/domain/usecases/register/register_use_case.dart';
 import 'features/auth/domain/usecases/splash/is_logged_in_use_case.dart';
+import 'features/profile/domain/usecases/profile/delete_account_use_case.dart';
+import 'features/profile/domain/usecases/profile/get_current_user_use_case.dart';
+import 'features/profile/domain/usecases/profile/update_profile_use_case.dart';
 
 class DiProvider extends StatelessWidget {
   const DiProvider({
@@ -57,12 +63,35 @@ class DiProvider extends StatelessWidget {
           create: (context) =>
               IsLoggedInUseCase(context.read<AuthRepository>()),
         ),
+        RepositoryProvider<LoginUseCase>(
+          create: (context) =>
+              LoginUseCase(context.read<AuthRepository>()),
+        ),
+        RepositoryProvider<RegisterUseCase>(
+          create: (context) =>
+              RegisterUseCase(context.read<AuthRepository>()),
+        ),
         RepositoryProvider<FirebaseAnalytics>.value(
           value: FirebaseAnalytics.instance,
         ),
         RepositoryProvider<AnalyticsService>(
           create: (context) =>
               FirebaseAnalyticsService(context.read<FirebaseAnalytics>()),
+        ),
+        RepositoryProvider<GetCurrentUserUseCase>(
+          create: (context) =>
+              GetCurrentUserUseCase(context.read<AuthRepository>()),
+        ),
+        RepositoryProvider<UpdateProfileUseCase>(
+          create: (context) =>
+              UpdateProfileUseCase(context.read<AuthRepository>()),
+        ),
+        RepositoryProvider<LogoutUseCase>(
+          create: (context) => LogoutUseCase(context.read<AuthRepository>()),
+        ),
+        RepositoryProvider<DeleteAccountUseCase>(
+          create: (context) =>
+              DeleteAccountUseCase(context.read<AuthRepository>()),
         ),
       ],
       child: child,

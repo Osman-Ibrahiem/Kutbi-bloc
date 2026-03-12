@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/generated/l10n.dart';
 import '../../../../../core/routing/app_routes.dart';
+import '../../../../../core/services/remote/baas/analytics_service.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../auth/domain/usecases/login/logout_use_case.dart';
+import '../../../../auth/domain/usecases/splash/is_logged_in_use_case.dart';
+import '../../../../profile/domain/usecases/profile/delete_account_use_case.dart';
+import '../../../../profile/domain/usecases/profile/get_current_user_use_case.dart';
+import '../../../../profile/domain/usecases/profile/update_profile_use_case.dart';
 import '../../../../profile/presentation/controller/user_controller.dart';
+import '../../../../profile/presentation/state/profile_state.dart';
 import '../controller/package_info_provider.dart';
 
 class MainDrawer extends StatelessWidget {
@@ -12,17 +20,28 @@ class MainDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider<UserController>(
+      create: (context) => UserController(
+        getCurrentUserUseCase: context.read<GetCurrentUserUseCase>(),
+        updateProfileUseCase: context.read<UpdateProfileUseCase>(),
+        isLoggedInUseCase: context.read<IsLoggedInUseCase>(),
+        logoutUseCase: context.read<LogoutUseCase>(),
+        deleteAccountUseCase: context.read<DeleteAccountUseCase>(),
+        analytics: context.read<AnalyticsService>(),
+      ),
+      child: _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     return Drawer(
       child: Column(
         children: [
-          Consumer(
-            builder: (context, ref, child) {
-              final isLoggedIn = ref
-                  .read(userControllerProvider.notifier)
-                  .isLoggedIn();
-              final state = ref.watch(userControllerProvider);
-              if (isLoggedIn && state.hasValue) {
-                final user = state.requireValue;
+          BlocBuilder<UserController, ProfileState>(
+            builder: (BuildContext context, ProfileState state) {
+              final isLoggedIn = context.read<UserController>().isLoggedIn();
+              if (isLoggedIn && state.user != null) {
+                final user = state.user!;
                 return UserAccountsDrawerHeader(
                   decoration: const BoxDecoration(
                     gradient: AppColors.primaryGradient,
@@ -86,11 +105,9 @@ class MainDrawer extends StatelessWidget {
 
           const Divider(),
 
-          Consumer(
-            builder: (context, ref, child) {
-              final isLoggedIn = ref
-                  .read(userControllerProvider.notifier)
-                  .isLoggedIn();
+          BlocBuilder<UserController, ProfileState>(
+            builder: (BuildContext context, ProfileState state) {
+              final isLoggedIn = context.read<UserController>().isLoggedIn();
               if (isLoggedIn) {
                 return ListTile(
                   leading: const Icon(Icons.logout, color: AppColors.red),
@@ -101,8 +118,8 @@ class MainDrawer extends StatelessWidget {
                   onTap: () async {
                     Navigator.pop(context);
 
-                    final logoutSuccess = await ref
-                        .read(userControllerProvider.notifier)
+                    final logoutSuccess = await context
+                        .read<UserController>()
                         .logout();
 
                     if (logoutSuccess && !context.mounted) return;
