@@ -1,6 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../data/repositories/bookmarks_repository_impl.dart';
 import '../../repositories/bookmarks_repository.dart';
 
 class IsBookmarkedUseCase {
@@ -12,7 +9,3 @@ class IsBookmarkedUseCase {
     return repository.isBookmarked(id);
   }
 }
-
-final isBookmarkedUseCaseProvider = Provider<IsBookmarkedUseCase>((ref) {
-  return IsBookmarkedUseCase(ref.read(bookmarksRepositoryProvider));
-});

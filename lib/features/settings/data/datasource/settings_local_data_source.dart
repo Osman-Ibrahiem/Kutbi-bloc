@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/local/configuration/local_configuration.dart';
 import '../../../../core/services/local/configuration/shared_prefs_service.dart';
@@ -35,7 +34,3 @@ class SettingsLocalDataSource {
     await _localConfiguration.setString(localeKey, locale);
   }
 }
-
-final settingsLocalDataSourceProvider = Provider<SettingsLocalDataSource>(
-  (ref) => SettingsLocalDataSource(ref.read(localConfigurationProvider)),
-);

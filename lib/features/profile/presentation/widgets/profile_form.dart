@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/generated/assets.gen.dart';
 import '../../../../core/generated/l10n.dart';
@@ -8,26 +8,24 @@ import '../../../../core/widgets/input_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
 import '../controller/user_controller.dart';
+import '../state/profile_state.dart';
 
-class ProfileForm extends ConsumerStatefulWidget {
+class ProfileForm extends StatefulWidget {
   const ProfileForm({super.key});
 
   @override
-  ConsumerState<ProfileForm> createState() => _ProfileFormState();
+  State<ProfileForm> createState() => _ProfileFormState();
 }
 
-class _ProfileFormState extends ConsumerState<ProfileForm> {
+class _ProfileFormState extends State<ProfileForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
 
-  bool _isUpdating = false;
-  bool _isDeleting = false;
-
   @override
   void initState() {
     super.initState();
-    final user = ref.read(userControllerProvider).value;
+    final user = context.read<UserController>().state.user;
     if (user != null) {
       _nameController.text = user.name ?? '';
       _emailController.text = user.email ?? '';
@@ -49,17 +47,26 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(userControllerProvider, (prev, next) {
-      if (next.value != null && !_isUpdating) {
-        if (_nameController.text != next.value?.name) {
-          _nameController.text = next.value?.name ?? '';
-          _nameController.selection = TextSelection.fromPosition(
-            TextPosition(offset: _nameController.text.length),
-          );
+    return BlocConsumer<UserController, ProfileState>(
+      listener: (BuildContext context, ProfileState state) {
+        if (state.user != null && !state.isUpdating) {
+          if (_nameController.text != state.user?.name) {
+            _nameController.text = state.user?.name ?? '';
+            _nameController.selection = TextSelection.fromPosition(
+              TextPosition(offset: _nameController.text.length),
+            );
+            _emailController.text = state.user?.email ?? '';
+            _emailController.selection = TextSelection.fromPosition(
+              TextPosition(offset: _emailController.text.length),
+            );
+          }
         }
-      }
-    });
+      },
+      builder: _build,
+    );
+  }
 
+  Widget _build(BuildContext context, ProfileState state) {
     final theme = Theme.of(context);
 
     return Form(
@@ -77,7 +84,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           InputField.name(
             controller: _nameController,
             textInputAction: TextInputAction.done,
-            enabled: !_isUpdating && !_isDeleting,
+            enabled: !state.isUpdating && !state.isDeleting,
           ),
           const SizedBox(height: 12),
 
@@ -86,8 +93,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
 
           PrimaryButton.text(
             text: S.of(context).btnUpdate,
-            isLoading: _isUpdating,
-            enabled: !_isUpdating && !_isDeleting,
+            isLoading: state.isUpdating,
+            enabled: !state.isUpdating && !state.isDeleting,
             onPressed: _updateProfile,
           ),
 
@@ -96,8 +103,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             text: S.of(context).btnDeleteAccount,
             backgroundColor: AppColors.red,
             foregroundColor: Colors.white,
-            isLoading: _isDeleting,
-            enabled: !_isUpdating && !_isDeleting,
+            isLoading: state.isDeleting,
+            enabled: !state.isUpdating && !state.isDeleting,
             onPressed: _confirmDelete,
           ),
           const SizedBox(height: 12),
@@ -110,11 +117,9 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    setState(() => _isUpdating = true);
-    await ref
-        .read(userControllerProvider.notifier)
-        .updateUser(newName: _nameController.text.trim());
-    if (mounted) setState(() => _isUpdating = false);
+    await context.read<UserController>().updateUser(
+      newName: _nameController.text.trim(),
+    );
   }
 
   void _confirmDelete() {
@@ -147,8 +152,6 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   }
 
   Future<void> _deleteAccount() async {
-    setState(() => _isDeleting = true);
-    await ref.read(userControllerProvider.notifier).deleteAccount();
-    if (mounted) setState(() => _isDeleting = false);
+    await context.read<UserController>().deleteAccount();
   }
 }

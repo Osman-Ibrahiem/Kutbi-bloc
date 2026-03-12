@@ -15,7 +15,7 @@ void main() {
   setUp(() {
     booksRemoteDataSourceMock = BooksRemoteDataSourceMock();
     repository = BooksRepositoryImpl(
-      remoteDataSource: booksRemoteDataSourceMock,
+      dataSource: booksRemoteDataSourceMock,
     );
   });
 

@@ -1,6 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../auth/data/repositories/auth_repository_impl.dart';
 import '../../../../auth/domain/repositories/auth_repository.dart';
 
 class DeleteAccountUseCase {
@@ -12,7 +9,3 @@ class DeleteAccountUseCase {
     return repository.deleteAccount();
   }
 }
-
-final deleteAccountUseCaseProvider = Provider((ref) {
-  return DeleteAccountUseCase(ref.read(authRepositoryProvider));
-});

@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../utils/api_exception.dart';
@@ -122,12 +121,3 @@ class HttpClient implements ApiClient {
     }
   }
 }
-
-final httpClientProvider = Provider<http.Client>((ref) => http.Client());
-
-final apiClientProvider = Provider<ApiClient>((ref) {
-  return HttpClient(
-    baseUrl: 'https://api.itbook.store/1.0/',
-    client: ref.read(httpClientProvider),
-  );
-});

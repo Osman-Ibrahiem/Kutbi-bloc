@@ -1,19 +1,17 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/utils/api_exception.dart';
 import '../../domain/models/book.dart';
 import '../../domain/repositories/books_repository.dart';
-import '../datasources/books_remote_data_source.dart';
+import '../datasources/books_data_source.dart';
 
 class BooksRepositoryImpl implements BooksRepository {
-  final BooksRemoteDataSource remoteDataSource;
+  final BooksDataSource dataSource;
 
-  BooksRepositoryImpl({required this.remoteDataSource});
+  BooksRepositoryImpl({required this.dataSource});
 
   @override
   Future<List<Book>> getNewBooks() async {
     try {
-      final remoteBooks = await remoteDataSource.fetchNewBooks();
+      final remoteBooks = await dataSource.fetchNewBooks();
       final books = remoteBooks.map((e) => e.toBook()).toList();
       return books;
     } catch (e) {
@@ -30,7 +28,7 @@ class BooksRepositoryImpl implements BooksRepository {
   @override
   Future<Book> getBookDetails(String isbn) async {
     try {
-      final remoteBook = await remoteDataSource.getBookDetails(isbn);
+      final remoteBook = await dataSource.getBookDetails(isbn);
       final book = remoteBook.toBook();
       return book;
     } catch (e) {
@@ -39,9 +37,3 @@ class BooksRepositoryImpl implements BooksRepository {
     }
   }
 }
-
-final booksRepositoryProvider = Provider<BooksRepository>((ref) {
-  return BooksRepositoryImpl(
-    remoteDataSource: ref.read(booksRemoteDataSourceProvider),
-  );
-});

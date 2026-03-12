@@ -1,9 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/services/local/configuration/local_configuration.dart';
-import '../../../../core/services/local/configuration/shared_prefs_service.dart';
 import '../../domain/models/user_model.dart';
 
 class AuthLocalDataSource {
@@ -43,7 +40,3 @@ class AuthLocalDataSource {
     await _localConfiguration.remove(isLoggedInKey);
   }
 }
-
-final authLocalDataSourceProvider = Provider<AuthLocalDataSource>(
-  (ref) => AuthLocalDataSource(ref.read(localConfigurationProvider)),
-);

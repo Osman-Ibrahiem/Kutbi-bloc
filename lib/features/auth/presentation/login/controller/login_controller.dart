@@ -1,31 +1,31 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/services/remote/baas/analytics_service.dart';
-import '../../../../../core/services/remote/baas/firebase_analytics_service.dart';
 import '../../../../../core/utils/api_exception.dart';
 import '../../../domain/usecases/login/login_use_case.dart';
 import '../state/login_state.dart';
 
-class LoginController extends Notifier<LoginState> {
+class LoginController extends Cubit<LoginState> {
   late final LoginUseCase _loginUseCase;
   late final AnalyticsService _analytics;
 
-  @override
-  LoginState build() {
-    _loginUseCase = ref.read(loginUseCaseProvider);
-    _analytics = ref.read(analyticsServiceProvider);
-    return Initial();
+  LoginController({
+    required LoginUseCase loginUseCase,
+    required AnalyticsService analytics,
+  }) : super(Initial()) {
+    _loginUseCase = loginUseCase;
+    _analytics = analytics;
   }
 
   Future<void> login({required String email, required String password}) async {
-    state = Loading();
+    emit(Loading());
 
     try {
       final user = await _loginUseCase(email: email, password: password);
       await _logLoginSuccess(user.id);
-      state = Success(user);
+      emit(Success(user));
     } on ApiException catch (e) {
-      state = Failure(e.toString());
+      emit(Failure(e.toString()));
     }
   }
 
@@ -38,9 +38,5 @@ class LoginController extends Notifier<LoginState> {
     );
   }
 
-  void reset() => state = Initial();
+  void reset() => emit(Initial());
 }
-
-final loginControllerProvider = NotifierProvider<LoginController, LoginState>(
-  LoginController.new,
-);

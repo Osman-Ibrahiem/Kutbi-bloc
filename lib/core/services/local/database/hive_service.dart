@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 
 import '../../../../features/books/data/models/book_model.dart';
@@ -45,11 +44,3 @@ class HiveService implements LocalDatabase {
   @override
   Iterable<BookModel> get books => box.values;
 }
-
-final bookmarksBoxProvider = Provider<Box<BookModel>>((ref) {
-  throw UnimplementedError();
-});
-
-final localDatabaseProvider = Provider<LocalDatabase>((ref) {
-  return HiveService(ref.read(bookmarksBoxProvider));
-});

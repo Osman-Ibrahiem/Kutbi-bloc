@@ -1,16 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/services/remote/api/api_client.dart';
-import '../../../../core/services/remote/api/http_client.dart';
 import '../../../../core/utils/api_exception.dart';
 import '../models/book_model.dart';
 import '../models/books_response.dart';
+import 'books_data_source.dart';
 
-class BooksRemoteDataSource {
+class BooksRemoteDataSource implements BooksDataSource {
   final ApiClient _apiClient;
 
   BooksRemoteDataSource(this._apiClient);
 
+  @override
   Future<List<BookModel>> fetchNewBooks() async {
     final response = await _apiClient.get(endpoint: 'new');
 
@@ -29,6 +28,7 @@ class BooksRemoteDataSource {
     }
   }
 
+  @override
   Future<BookModel> getBookDetails(String isbn) async {
     final response = await _apiClient.get(endpoint: '/books/$isbn');
 
@@ -39,7 +39,3 @@ class BooksRemoteDataSource {
     }
   }
 }
-
-final booksRemoteDataSourceProvider = Provider<BooksRemoteDataSource>(
-  (ref) => BooksRemoteDataSource(ref.read(apiClientProvider)),
-);

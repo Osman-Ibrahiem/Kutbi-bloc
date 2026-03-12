@@ -1,16 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/utils/api_exception.dart';
 import '../../../domain/usecases/register/register_use_case.dart';
 import '../state/register_state.dart';
 
-class RegisterController extends Notifier<RegisterState> {
+class RegisterController extends Cubit<RegisterState> {
   late final RegisterUseCase _registerUseCase;
 
-  @override
-  RegisterState build() {
-    _registerUseCase = ref.read(registerUseCaseProvider);
-    return Initial();
+  RegisterController({required RegisterUseCase registerUseCase})
+    : super(Initial()) {
+    _registerUseCase = registerUseCase;
   }
 
   Future<void> register({
@@ -18,7 +17,7 @@ class RegisterController extends Notifier<RegisterState> {
     required String email,
     required String password,
   }) async {
-    state = Loading();
+    emit(Loading());
 
     try {
       final user = await _registerUseCase(
@@ -26,14 +25,11 @@ class RegisterController extends Notifier<RegisterState> {
         email: email,
         password: password,
       );
-      state = Success(user);
+      emit(Success(user));
     } on ApiException catch (e) {
-      state = Failure(e.toString());
+      emit(Failure(e.toString()));
     }
   }
 
-  void reset() => state = Initial();
+  void reset() => emit(Initial());
 }
-
-final registerControllerProvider =
-    NotifierProvider<RegisterController, RegisterState>(RegisterController.new);

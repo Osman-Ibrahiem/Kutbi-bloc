@@ -1,6 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../data/repositories/books_repository_impl.dart';
 import '../../models/book.dart';
 import '../../repositories/books_repository.dart';
 
@@ -13,7 +10,3 @@ class GetBookDetailsUseCase {
     return repository.getBookDetails(isbn);
   }
 }
-
-final getBookDetailsUseCaseProvider = Provider<GetBookDetailsUseCase>((ref) {
-  return GetBookDetailsUseCase(ref.read(booksRepositoryProvider));
-});

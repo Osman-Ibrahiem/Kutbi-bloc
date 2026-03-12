@@ -1,19 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/generated/l10n.dart';
 import '../../../../core/services/remote/baas/analytics_service.dart';
-import '../../../../core/services/remote/baas/firebase_analytics_service.dart';
-import '../../../auth/domain/models/user_model.dart';
 import '../../../auth/domain/usecases/login/logout_use_case.dart';
 import '../../../auth/domain/usecases/splash/is_logged_in_use_case.dart';
 import '../../domain/usecases/profile/delete_account_use_case.dart';
 import '../../domain/usecases/profile/get_current_user_use_case.dart';
 import '../../domain/usecases/profile/update_profile_use_case.dart';
 import '../state/profile_event.dart';
+import '../state/profile_state.dart';
 
-class UserController extends AsyncNotifier<UserModel> {
+class UserController extends Cubit<ProfileState> {
   late final GetCurrentUserUseCase getCurrentUserUseCase;
   late final UpdateProfileUseCase updateProfileUseCase;
   late final IsLoggedInUseCase isLoggedInUseCase;
@@ -21,50 +20,52 @@ class UserController extends AsyncNotifier<UserModel> {
   late final DeleteAccountUseCase deleteAccountUseCase;
   late final AnalyticsService _analytics;
 
-  UserController();
+  UserController({
+    required this.getCurrentUserUseCase,
+    required this.updateProfileUseCase,
+    required this.isLoggedInUseCase,
+    required this.logoutUseCase,
+    required this.deleteAccountUseCase,
+    required AnalyticsService analytics,
+  }) : super(ProfileState()) {
+    _analytics = analytics;
 
-  final _eventController = StreamController<ProfileEvent>.broadcast();
+    Future.microtask(() => _getCurrentUser());
+  }
 
-  Stream<ProfileEvent> get events => _eventController.stream;
-
-  @override
-  Future<UserModel> build() async {
-    getCurrentUserUseCase = ref.read(getCurrentUserUseCaseProvider);
-    updateProfileUseCase = ref.read(updateProfileUseCaseProvider);
-    isLoggedInUseCase = ref.read(isLoggedInUseCaseProvider);
-    logoutUseCase = ref.read(logoutUseCaseProvider);
-    deleteAccountUseCase = ref.read(deleteAccountUseCaseProvider);
-    _analytics = ref.read(analyticsServiceProvider);
-
-    ref.onDispose(() => _eventController.close());
-
-    return getCurrentUserUseCase();
+  void _getCurrentUser() {
+    emit(state.copyWith(isLoadingUser: true));
+    try {
+      final user = getCurrentUserUseCase();
+      emit(state.copyWith(isLoadingUser: false, user: user));
+    } catch (e) {
+      emit(
+        state.copyWith(isLoadingUser: false, user: null, error: e.toString()),
+      );
+    }
   }
 
   bool isLoggedIn() => isLoggedInUseCase();
 
   Future<void> updateUser({String? newName, String? photoUrl}) async {
-    final currentUser = state.value;
+    emit(state.copyWith(isUpdating: true));
+    try {
+      final user = await updateProfileUseCase(
+        name: newName,
+        photoUrl: photoUrl,
+      );
+      emit(state.copyWith(isUpdating: false, user: user));
 
-    state = await AsyncValue.guard<UserModel>(() async {
-      return await updateProfileUseCase(name: newName, photoUrl: photoUrl);
-    });
+      emit(
+        state.copyWith(
+          event: ShowSnackBar(S.current.profileUpdatedSuccessfully),
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(isUpdating: false));
 
-    state.when(
-      data: (user) {
-        _eventController.add(
-          ShowSnackBar(S.current.profileUpdatedSuccessfully),
-        );
-      },
-      error: (e, st) {
-        if (currentUser != null) {
-          state = AsyncData(currentUser);
-        }
-
-        _eventController.add(ShowSnackBar(e.toString(), isError: true));
-      },
-      loading: () {},
-    );
+      emit(state.copyWith(event: ShowSnackBar(e.toString(), isError: true)));
+    }
   }
 
   Future<bool> logout() async {
@@ -78,20 +79,23 @@ class UserController extends AsyncNotifier<UserModel> {
   }
 
   Future<void> deleteAccount() async {
-    final currentUser = state.value;
+    emit(state.copyWith(isDeleting: true));
 
     try {
       await _logDeleteAccount();
       await deleteAccountUseCase();
+      emit(state.copyWith(isDeleting: false, user: null));
 
-      _eventController.add(ShowSnackBar(S.current.accountDeletedSuccessfully));
-      _eventController.add(NavigateToLogin());
+      emit(
+        state.copyWith(
+          event: ShowSnackBar(S.current.accountDeletedSuccessfully),
+        ),
+      );
+      emit(state.copyWith(event: NavigateToLogin()));
     } catch (e) {
-      if (currentUser != null) {
-        state = AsyncData(currentUser);
-      }
+      emit(state.copyWith(isDeleting: false));
 
-      _eventController.add(ShowSnackBar(e.toString(), isError: true));
+      emit(state.copyWith(event: ShowSnackBar(e.toString(), isError: true)));
     }
   }
 
@@ -104,14 +108,8 @@ class UserController extends AsyncNotifier<UserModel> {
     await _analytics.logEvent('delete_account');
     await _analytics.removeUserId();
   }
+
+  void clearEvent() {
+    emit(state.copyWith(event: null));
+  }
 }
-
-final userControllerProvider =
-    AsyncNotifierProvider.autoDispose<UserController, UserModel>(
-      UserController.new,
-    );
-
-final profileEventsProvider = StreamProvider<ProfileEvent>((ref) {
-  final notifier = ref.watch(userControllerProvider.notifier);
-  return notifier.events;
-});

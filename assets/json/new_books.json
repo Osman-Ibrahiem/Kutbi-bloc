@@ -1,0 +1,166 @@
+{
+  "error": "0",
+  "total": "20",
+  "books": [
+    {
+      "title": "Flutter in Action",
+      "subtitle": "Complete guide to Flutter",
+      "isbn13": "9781617296147",
+      "price": "$30.00",
+      "image": "https://images.manning.com/360/480/resize/book/d/9e6b9af-e8b5-40a9-a508-489df174dd33/Windmill-Flutter-HI.png",
+      "url": "https://itbook.store/books/9781617296147"
+    },
+    {
+      "title": "Clean Code",
+      "subtitle": "Handbook of Agile Software Craftsmanship",
+      "isbn13": "9780132350884",
+      "price": "$40.00",
+      "image": "https://m.media-amazon.com/images/I/71nj3JM-igL._AC_UF1000,1000_QL80_.jpg",
+      "url": "https://itbook.store/books/9780132350884"
+    },
+    {
+      "title": "The Pragmatic Programmer",
+      "subtitle": "Your Journey to Mastery",
+      "isbn13": "9780135957059",
+      "price": "$42.00",
+      "image": "https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/tpp20.jpg",
+      "url": "https://itbook.store/books/9780135957059"
+    },
+    {
+      "title": "Refactoring",
+      "subtitle": "Improving the Design of Existing Code",
+      "isbn13": "9780134757599",
+      "price": "$45.00",
+      "image": "https://itbook.store/img/books/9780134757599.png",
+      "url": "https://itbook.store/books/9780134757599"
+    },
+    {
+      "title": "Head First Design Patterns",
+      "subtitle": "A Brain-Friendly Guide",
+      "isbn13": "9780596007126",
+      "price": "$38.00",
+      "image": "https://itbook.store/img/books/9780596007126.png",
+      "url": "https://itbook.store/books/9780596007126"
+    },
+    {
+      "title": "Android Programming",
+      "subtitle": "The Big Nerd Ranch Guide",
+      "isbn13": "9780135245125",
+      "price": "$44.00",
+      "image": "https://itbook.store/img/books/9780135245125.png",
+      "url": "https://itbook.store/books/9780135245125"
+    },
+    {
+      "title": "Kotlin in Action",
+      "subtitle": "Comprehensive Kotlin guide",
+      "isbn13": "9781617293290",
+      "price": "$36.00",
+      "image": "https://itbook.store/img/books/9781617293290.png",
+      "url": "https://itbook.store/books/9781617293290"
+    },
+    {
+      "title": "Effective Java",
+      "subtitle": "Best practices for Java",
+      "isbn13": "9780134685991",
+      "price": "$41.00",
+      "image": "https://itbook.store/img/books/9780134685991.png",
+      "url": "https://itbook.store/books/9780134685991"
+    },
+    {
+      "title": "Designing Data-Intensive Applications",
+      "subtitle": "Data systems architecture",
+      "isbn13": "9781449373320",
+      "price": "$48.00",
+      "image": "https://itbook.store/img/books/9781449373320.png",
+      "url": "https://itbook.store/books/9781449373320"
+    },
+    {
+      "title": "Cracking the Coding Interview",
+      "subtitle": "189 Programming Questions",
+      "isbn13": "9780984782857",
+      "price": "$39.00",
+      "image": "https://itbook.store/img/books/9780984782857.png",
+      "url": "https://itbook.store/books/9780984782857"
+    },
+    {
+      "title": "Introduction to Algorithms",
+      "subtitle": "MIT classic algorithms book",
+      "isbn13": "9780262046305",
+      "price": "$60.00",
+      "image": "https://itbook.store/img/books/9780262046305.png",
+      "url": "https://itbook.store/books/9780262046305"
+    },
+    {
+      "title": "Programming Flutter",
+      "subtitle": "Native Cross-Platform Apps",
+      "isbn13": "9781680506952",
+      "price": "$35.00",
+      "image": "https://itbook.store/img/books/9781680506952.png",
+      "url": "https://itbook.store/books/9781680506952"
+    },
+    {
+      "title": "You Don't Know JS Yet",
+      "subtitle": "Get Started",
+      "isbn13": "9781098124045",
+      "price": "$28.00",
+      "image": "https://itbook.store/img/books/9781098124045.png",
+      "url": "https://itbook.store/books/9781098124045"
+    },
+    {
+      "title": "Learning Python",
+      "subtitle": "Powerful Object-Oriented Programming",
+      "isbn13": "9781449355739",
+      "price": "$50.00",
+      "image": "https://itbook.store/img/books/9781449355739.png",
+      "url": "https://itbook.store/books/9781449355739"
+    },
+    {
+      "title": "Deep Learning",
+      "subtitle": "Foundations and Concepts",
+      "isbn13": "9780262035613",
+      "price": "$58.00",
+      "image": "https://itbook.store/img/books/9780262035613.png",
+      "url": "https://itbook.store/books/9780262035613"
+    },
+    {
+      "title": "Artificial Intelligence",
+      "subtitle": "Modern Approach",
+      "isbn13": "9780134610993",
+      "price": "$65.00",
+      "image": "https://itbook.store/img/books/9780134610993.png",
+      "url": "https://itbook.store/books/9780134610993"
+    },
+    {
+      "title": "Grokking Algorithms",
+      "subtitle": "Illustrated Guide",
+      "isbn13": "9781617292231",
+      "price": "$37.00",
+      "image": "https://itbook.store/img/books/9781617292231.png",
+      "url": "https://itbook.store/books/9781617292231"
+    },
+    {
+      "title": "System Design Interview",
+      "subtitle": "Volume 1",
+      "isbn13": "9781736049112",
+      "price": "$43.00",
+      "image": "https://itbook.store/img/books/9781736049112.png",
+      "url": "https://itbook.store/books/9781736049112"
+    },
+    {
+      "title": "System Design Interview",
+      "subtitle": "Volume 2",
+      "isbn13": "9781736049136",
+      "price": "$44.00",
+      "image": "https://itbook.store/img/books/9781736049136.png",
+      "url": "https://itbook.store/books/9781736049136"
+    },
+    {
+      "title": "Clean Architecture",
+      "subtitle": "Guide to Software Structure",
+      "isbn13": "9780134494166",
+      "price": "$40.00",
+      "image": "https://itbook.store/img/books/9780134494166.png",
+      "url": "https://itbook.store/books/9780134494166"
+    }
+  ]
+}
