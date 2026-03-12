@@ -2,11 +2,14 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/services/local/configuration/local_configuration.dart';
 import 'core/services/local/configuration/shared_prefs_service.dart';
+import 'core/services/local/database/hive_service.dart';
+import 'core/services/local/database/local_database.dart';
 import 'core/services/remote/api/api_client.dart';
 import 'core/services/remote/api/http_client.dart';
 import 'core/services/remote/baas/analytics_service.dart';
@@ -21,8 +24,14 @@ import 'features/auth/domain/usecases/login/login_use_case.dart';
 import 'features/auth/domain/usecases/login/logout_use_case.dart';
 import 'features/auth/domain/usecases/register/register_use_case.dart';
 import 'features/auth/domain/usecases/splash/is_logged_in_use_case.dart';
+import 'features/bookmarks/data/repositories/bookmarks_repository_impl.dart';
+import 'features/bookmarks/domain/repositories/bookmarks_repository.dart';
+import 'features/bookmarks/domain/usecases/bookmarks/get_bookmarks_use_case.dart';
+import 'features/bookmarks/domain/usecases/bookmarks/is_bookmarked_use_case.dart';
+import 'features/bookmarks/domain/usecases/bookmarks/toggle_bookmark_use_case.dart';
 import 'features/books/data/datasources/books_data_source.dart';
 import 'features/books/data/datasources/books_json_data_source.dart';
+import 'features/books/data/models/book_model.dart';
 import 'features/books/data/repositories/books_repository_impl.dart';
 import 'features/books/domain/repositories/books_repository.dart';
 import 'features/books/domain/usecases/book_details/get_book_details_usecase.dart';
@@ -35,10 +44,13 @@ class DiProvider extends StatelessWidget {
   const DiProvider({
     super.key,
     required this.sharedPreferences,
+    required this.bookmarksBox,
     required this.child,
   });
 
   final SharedPreferences sharedPreferences;
+  final Box<BookModel> bookmarksBox;
+
   final Widget child;
 
   @override
@@ -122,6 +134,26 @@ class DiProvider extends StatelessWidget {
         RepositoryProvider<GetBookDetailsUseCase>(
           create: (context) =>
               GetBookDetailsUseCase(context.read<BooksRepository>()),
+        ),
+        RepositoryProvider<Box<BookModel>>.value(value: bookmarksBox),
+        RepositoryProvider<LocalDatabase>(
+          create: (context) => HiveService(context.read<Box<BookModel>>()),
+        ),
+        RepositoryProvider<BookmarksRepository>(
+          create: (context) =>
+              BookmarksRepositoryImpl(context.read<LocalDatabase>()),
+        ),
+        RepositoryProvider<GetBookmarksUseCase>(
+          create: (context) =>
+              GetBookmarksUseCase(context.read<BookmarksRepository>()),
+        ),
+        RepositoryProvider<ToggleBookmarkUseCase>(
+          create: (context) =>
+              ToggleBookmarkUseCase(context.read<BookmarksRepository>()),
+        ),
+        RepositoryProvider<IsBookmarkedUseCase>(
+          create: (context) =>
+              IsBookmarkedUseCase(context.read<BookmarksRepository>()),
         ),
       ],
       child: child,

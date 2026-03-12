@@ -41,6 +41,7 @@ Future<void> main() async {
       ],
       child: DiProvider(
           sharedPreferences: sharedPrefs,
+          bookmarksBox: bookmarksBox,
           child: const App(),
       ),
     ),
