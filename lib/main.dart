@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/services/local/configuration/shared_prefs_service.dart';
 import 'core/services/local/database/hive_service.dart';
+import 'di_provider.dart';
 import 'features/books/data/models/book_hive_adapter.dart';
 import 'features/books/data/models/book_model.dart';
 import 'firebase_options.dart';
@@ -38,7 +39,7 @@ Future<void> main() async {
         sharedPreferencesProvider.overrideWithValue(sharedPrefs),
         bookmarksBoxProvider.overrideWithValue(bookmarksBox),
       ],
-      child: const App(),
+      child: const DiProvider(child: App()),
     ),
   );
 }
