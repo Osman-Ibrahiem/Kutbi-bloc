@@ -1,3 +1,4 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/services/local/configuration/local_configuration.dart';
 import 'core/services/local/configuration/shared_prefs_service.dart';
+import 'core/services/remote/baas/analytics_service.dart';
 import 'core/services/remote/baas/auth_service.dart';
+import 'core/services/remote/baas/firebase_analytics_service.dart';
 import 'core/services/remote/baas/firebase_auth_service.dart';
 import 'features/auth/data/datasources/auth_data_source.dart';
 import 'features/auth/data/datasources/auth_local_data_source.dart';
@@ -53,6 +56,13 @@ class DiProvider extends StatelessWidget {
         RepositoryProvider<IsLoggedInUseCase>(
           create: (context) =>
               IsLoggedInUseCase(context.read<AuthRepository>()),
+        ),
+        RepositoryProvider<FirebaseAnalytics>.value(
+          value: FirebaseAnalytics.instance,
+        ),
+        RepositoryProvider<AnalyticsService>(
+          create: (context) =>
+              FirebaseAnalyticsService(context.read<FirebaseAnalytics>()),
         ),
       ],
       child: child,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/generated/assets.gen.dart';
 import '../../../../../core/generated/l10n.dart';
@@ -11,14 +11,14 @@ import '../../../../../core/widgets/secondary_button.dart';
 import '../controller/login_controller.dart';
 import '../state/login_state.dart';
 
-class LoginForm extends ConsumerStatefulWidget {
+class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
 
   @override
-  ConsumerState<LoginForm> createState() => _LoginFormState();
+  State<LoginForm> createState() => _LoginFormState();
 }
 
-class _LoginFormState extends ConsumerState<LoginForm> {
+class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -32,7 +32,11 @@ class _LoginFormState extends ConsumerState<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = ref.watch(loginControllerProvider) is Loading;
+    return BlocBuilder<LoginController, LoginState>(builder: _build);
+  }
+
+  Widget _build(BuildContext context, LoginState state) {
+    final isLoading = state is Loading;
     final theme = Theme.of(context);
     return Form(
       key: _formKey,
@@ -102,13 +106,14 @@ class _LoginFormState extends ConsumerState<LoginForm> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    ref.read(loginControllerProvider.notifier).reset();
+    context.read<LoginController>().reset();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    await ref
-        .read(loginControllerProvider.notifier)
-        .login(email: email, password: password);
+    await context.read<LoginController>().login(
+      email: email,
+      password: password,
+    );
   }
 }

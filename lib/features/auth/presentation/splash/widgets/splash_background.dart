@@ -10,10 +10,7 @@ class SplashBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<SplashController, SplashState>(
-      builder: (BuildContext context, SplashState state) =>
-          _build(context, state),
-    );
+    return BlocBuilder<SplashController, SplashState>(builder: _build);
   }
 
   Widget _build(BuildContext context, SplashState state) {
