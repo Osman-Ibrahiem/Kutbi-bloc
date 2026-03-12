@@ -1,0 +1,16 @@
+{
+  "error": "0",
+  "title": "Clean Code",
+  "subtitle": "Handbook of Agile Software Craftsmanship",
+  "authors": "Robert C. Martin",
+  "publisher": "Prentice Hall",
+  "language": "English",
+  "isbn13": "9780132350884",
+  "pages": "464",
+  "year": "2008",
+  "rating": "5",
+  "desc": "A classic book about writing readable, maintainable, and scalable code.",
+  "price": "$40.00",
+  "image": "https://m.media-amazon.com/images/I/71nj3JM-igL._AC_UF1000,1000_QL80_.jpg",
+  "url": "https://itbook.store/books/9780132350884"
+}

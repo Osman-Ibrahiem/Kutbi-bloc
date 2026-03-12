@@ -81,6 +81,8 @@ flutter:
   assets:
     - assets/images/
     - assets/icon/
+    - assets/json/
+    - assets/json/book_details/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
