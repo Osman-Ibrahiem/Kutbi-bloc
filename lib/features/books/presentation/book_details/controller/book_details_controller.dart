@@ -1,24 +1,32 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/services/remote/baas/analytics_service.dart';
-import '../../../../../core/services/remote/baas/firebase_analytics_service.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/usecases/book_details/get_book_details_usecase.dart';
+import '../state/book_details_state.dart';
 
-class BookDetailsController extends AsyncNotifier<Book> {
+class BookDetailsController extends Cubit<BookDetailsState> {
   final String isbn;
   late final GetBookDetailsUseCase getBookDetailsUseCase;
   late final AnalyticsService _analytics;
 
-  BookDetailsController(this.isbn);
+  BookDetailsController({
+    required this.isbn,
+    required this.getBookDetailsUseCase,
+    required AnalyticsService analytics,
+  }) : super(Initial()) {
+    _analytics = analytics;
+    Future.microtask(() => _getBookDetails());
+  }
 
-  @override
-  Future<Book> build() async {
-    getBookDetailsUseCase = ref.read(getBookDetailsUseCaseProvider);
-    _analytics = ref.read(analyticsServiceProvider);
-    final book = await getBookDetailsUseCase(isbn);
-    await _logOpenBookDetails(book);
-    return book;
+  Future<void> _getBookDetails() async {
+    try {
+      final book = await getBookDetailsUseCase(isbn);
+      await _logOpenBookDetails(book);
+      emit(Loaded(book));
+    } catch (e) {
+      emit(Failure("Failed to fetch book details"));
+    }
   }
 
   Future<void> _logOpenBookDetails(Book book) async {
@@ -32,6 +40,3 @@ class BookDetailsController extends AsyncNotifier<Book> {
     );
   }
 }
-
-final bookDetailsProvider = AsyncNotifierProvider.autoDispose
-    .family<BookDetailsController, Book, String>(BookDetailsController.new);

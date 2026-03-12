@@ -2,10 +2,13 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/services/local/configuration/local_configuration.dart';
 import 'core/services/local/configuration/shared_prefs_service.dart';
+import 'core/services/remote/api/api_client.dart';
+import 'core/services/remote/api/http_client.dart';
 import 'core/services/remote/baas/analytics_service.dart';
 import 'core/services/remote/baas/auth_service.dart';
 import 'core/services/remote/baas/firebase_analytics_service.dart';
@@ -18,6 +21,12 @@ import 'features/auth/domain/usecases/login/login_use_case.dart';
 import 'features/auth/domain/usecases/login/logout_use_case.dart';
 import 'features/auth/domain/usecases/register/register_use_case.dart';
 import 'features/auth/domain/usecases/splash/is_logged_in_use_case.dart';
+import 'features/books/data/datasources/books_data_source.dart';
+import 'features/books/data/datasources/books_json_data_source.dart';
+import 'features/books/data/repositories/books_repository_impl.dart';
+import 'features/books/domain/repositories/books_repository.dart';
+import 'features/books/domain/usecases/book_details/get_book_details_usecase.dart';
+import 'features/books/domain/usecases/books_list/get_new_books_usecase.dart';
 import 'features/profile/domain/usecases/profile/delete_account_use_case.dart';
 import 'features/profile/domain/usecases/profile/get_current_user_use_case.dart';
 import 'features/profile/domain/usecases/profile/update_profile_use_case.dart';
@@ -64,12 +73,10 @@ class DiProvider extends StatelessWidget {
               IsLoggedInUseCase(context.read<AuthRepository>()),
         ),
         RepositoryProvider<LoginUseCase>(
-          create: (context) =>
-              LoginUseCase(context.read<AuthRepository>()),
+          create: (context) => LoginUseCase(context.read<AuthRepository>()),
         ),
         RepositoryProvider<RegisterUseCase>(
-          create: (context) =>
-              RegisterUseCase(context.read<AuthRepository>()),
+          create: (context) => RegisterUseCase(context.read<AuthRepository>()),
         ),
         RepositoryProvider<FirebaseAnalytics>.value(
           value: FirebaseAnalytics.instance,
@@ -92,6 +99,29 @@ class DiProvider extends StatelessWidget {
         RepositoryProvider<DeleteAccountUseCase>(
           create: (context) =>
               DeleteAccountUseCase(context.read<AuthRepository>()),
+        ),
+        RepositoryProvider<http.Client>.value(value: http.Client()),
+        RepositoryProvider<ApiClient>(
+          create: (context) => HttpClient(
+            baseUrl: 'https://api.itbook.store/1.0/',
+            client: context.read<http.Client>(),
+          ),
+        ),
+        RepositoryProvider<BooksDataSource>(
+          // create: (context) => BooksRemoteDataSource(context.read<ApiClient>()),
+          create: (context) => BooksJsonDataSource(),
+        ),
+        RepositoryProvider<BooksRepository>(
+          create: (context) =>
+              BooksRepositoryImpl(dataSource: context.read<BooksDataSource>()),
+        ),
+        RepositoryProvider<GetNewBooksUseCase>(
+          create: (context) =>
+              GetNewBooksUseCase(context.read<BooksRepository>()),
+        ),
+        RepositoryProvider<GetBookDetailsUseCase>(
+          create: (context) =>
+              GetBookDetailsUseCase(context.read<BooksRepository>()),
         ),
       ],
       child: child,
