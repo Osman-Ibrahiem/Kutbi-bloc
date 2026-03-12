@@ -1,5 +1,5 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kutbi/core/services/remote/baas/analytics_service.dart';
 import 'package:kutbi/core/utils/api_exception.dart';
 import 'package:kutbi/features/auth/domain/models/user_model.dart';
 import 'package:kutbi/features/auth/domain/usecases/login/login_use_case.dart';
@@ -9,27 +9,36 @@ import 'package:mocktail/mocktail.dart';
 
 class LoginUseCaseMock extends Mock implements LoginUseCase {}
 
+class AnalyticsServiceMock extends Mock implements AnalyticsService {}
+
 void main() {
   late LoginUseCaseMock useCaseMock;
+  late AnalyticsServiceMock analyticsMock;
+  late LoginController controller;
 
   setUp(() {
     useCaseMock = LoginUseCaseMock();
+    analyticsMock = AnalyticsServiceMock();
+    controller = LoginController(
+      loginUseCase: useCaseMock,
+      analytics: analyticsMock,
+    );
+
+    when(() => analyticsMock.setUserId(any())).thenAnswer((_) async {});
+    when(
+      () => analyticsMock.logEvent(any(), parameters: any(named: 'parameters')),
+    ).thenAnswer((_) async {});
   });
 
-  ProviderContainer createContainer() {
-    final container = ProviderContainer(
-      overrides: [loginUseCaseProvider.overrideWithValue(useCaseMock)],
-    );
-    addTearDown(container.dispose);
-    return container;
-  }
+  tearDown(() {
+    controller.close();
+  });
 
   group('LoginController', () {
     final testUser = UserModel(id: '1', email: 'test@test.com', name: 'Test');
 
     test('initial state should be Initial', () {
-      final container = createContainer();
-      expect(container.read(loginControllerProvider), isA<Initial>());
+      expect(controller.state, isA<Initial>());
     });
 
     test('login should emit Loading then Success on success', () async {
@@ -40,13 +49,10 @@ void main() {
         ),
       ).thenAnswer((_) async => testUser);
 
-      final container = createContainer();
-      final notifier = container.read(loginControllerProvider.notifier);
-
       final states = <LoginState>[];
-      container.listen(loginControllerProvider, (_, next) => states.add(next));
+      controller.stream.listen(states.add);
 
-      await notifier.login(email: 'test@test.com', password: 'password');
+      await controller.login(email: 'test@test.com', password: 'password');
 
       expect(states[0], isA<Loading>());
       expect(states[1], isA<Success>());
@@ -61,16 +67,12 @@ void main() {
         ),
       ).thenThrow(ApiException(message: 'Error'));
 
-      final container = createContainer();
-      final notifier = container.read(loginControllerProvider.notifier);
-
       final states = <LoginState>[];
-      container.listen(loginControllerProvider, (_, next) => states.add(next));
+      controller.stream.listen(states.add);
 
-      await notifier.login(email: 'test@test.com', password: 'password');
+      await controller.login(email: 'test@test.com', password: 'password');
 
-      expect(states[0], isA<Loading>());
-      expect(states[1], isA<Failure>());
+      expect(states, [isA<Loading>(), isA<Failure>()]);
       expect(
         (states[1] as Failure).message,
         'ApiException: Error (statusCode: null)',
