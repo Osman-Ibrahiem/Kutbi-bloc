@@ -39,7 +39,10 @@ Future<void> main() async {
         sharedPreferencesProvider.overrideWithValue(sharedPrefs),
         bookmarksBoxProvider.overrideWithValue(bookmarksBox),
       ],
-      child: const DiProvider(child: App()),
+      child: DiProvider(
+          sharedPreferences: sharedPrefs,
+          child: const App(),
+      ),
     ),
   );
 }

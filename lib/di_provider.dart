@@ -1,12 +1,61 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'core/services/local/configuration/local_configuration.dart';
+import 'core/services/local/configuration/shared_prefs_service.dart';
+import 'core/services/remote/baas/auth_service.dart';
+import 'core/services/remote/baas/firebase_auth_service.dart';
+import 'features/auth/data/datasources/auth_data_source.dart';
+import 'features/auth/data/datasources/auth_local_data_source.dart';
+import 'features/auth/data/repositories/auth_repository_impl.dart';
+import 'features/auth/domain/repositories/auth_repository.dart';
+import 'features/auth/domain/usecases/splash/is_logged_in_use_case.dart';
 
 class DiProvider extends StatelessWidget {
-  const DiProvider({super.key, required this.child});
+  const DiProvider({
+    super.key,
+    required this.sharedPreferences,
+    required this.child,
+  });
 
+  final SharedPreferences sharedPreferences;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return child;
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<SharedPreferences>.value(value: sharedPreferences),
+        RepositoryProvider<LocalConfiguration>(
+          create: (context) =>
+              SharedPrefsService(context.read<SharedPreferences>()),
+        ),
+        RepositoryProvider<AuthLocalDataSource>(
+          create: (context) =>
+              AuthLocalDataSource(context.read<LocalConfiguration>()),
+        ),
+        RepositoryProvider<FirebaseAuth>.value(value: FirebaseAuth.instance),
+        RepositoryProvider<AuthService>(
+          create: (context) =>
+              FirebaseAuthService(context.read<FirebaseAuth>()),
+        ),
+        RepositoryProvider<AuthDataSource>(
+          create: (context) => AuthDataSource(context.read<AuthService>()),
+        ),
+        RepositoryProvider<AuthRepository>(
+          create: (context) => AuthRepositoryImpl(
+            authDataSource: context.read<AuthDataSource>(),
+            localDataSource: context.read<AuthLocalDataSource>(),
+          ),
+        ),
+        RepositoryProvider<IsLoggedInUseCase>(
+          create: (context) =>
+              IsLoggedInUseCase(context.read<AuthRepository>()),
+        ),
+      ],
+      child: child,
+    );
   }
 }
